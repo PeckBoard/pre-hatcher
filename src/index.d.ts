@@ -21,5 +21,7 @@ declare module "extism:host" {
     peckboard_store_put(ptr: I64): I64;
     peckboard_store_get(ptr: I64): I64;
     peckboard_store_delete(ptr: I64): I64;
+    peckboard_get_answer(ptr: I64): I64;
+    peckboard_terminate_agent(ptr: I64): I64;
   }
 }
