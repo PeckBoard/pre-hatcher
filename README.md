@@ -68,7 +68,7 @@ the plugin clears its pending records and delivers the original message
 untouched through its normal path (a `cancel` verdict; `skip` makes core
 deliver the original itself so the message is never lost).
 
-## Hooks & permissions
+## Hooks and Capabilities
 
 | Hook | Why |
 | --- | --- |
@@ -77,32 +77,40 @@ deliver the original itself so the message is never lost).
 | `mcp.tool.invoke` | Serve `pre_hatch_result` to the temp research agent. |
 | `session.prehatch.answer` | Resolve the opt-in / approval answer in code (deliver, or dispatch the research turn); returns `skip` only to let core resume a clarifying-question turn. |
 
-(`dispatch_capture`, `deliver_message`), `ask_user` (opt-in, approval, and
-Permissions: `session_dispatch` (`dispatch_capture`, `deliver_message`),
-`ask_user` (the opt-in, approval, and clarifying question cards),
-`session_control` (terminate the temp agent after a code-driven delivery),
-`session_write` (create/tag the temp session), `data_store` (pending-flow
-records), `provide_mcp_tools` (serve `pre_hatch_result`), `user_authority`
-(act under the user in the scoped hooks).
+Capabilities (`manifest.json`):
+
+| Capability | Why |
+| --- | --- |
+| `store` | Pending-flow records (`pending` by chat, `by_temp` by research session). |
+| `sessions-read` | The `session.message.before` payload (message, model, transcript). |
+| `sessions-write` | Take the turn; create and tag the research session (`create_session`, `session_meta_set`), dispatch the research turn (`dispatch_capture`), deliver the final message (`deliver_message`). |
+| `sessions-control` | Stop the research agent after a code-driven delivery (`terminate_agent`). |
+| `questions` | The opt-in, approval and clarifying question cards (`ask_user`). |
+| `user-authority` | The session hooks carry no tool invocation; the scoped and session-dispatch host functions act under the user's scope only for a plugin granted this. |
+
+The MCP tool `pre_hatch_result` is a manifest declaration.
+
 ## Layout
 
 ```
-src/index.ts     wasm exports (manifest / init / shutdown / handle)
+manifest.json    component manifest (capabilities, hooks, tool)
+src/index.ts     component export `handle`
 src/lib.ts       hook dispatch
 src/hatch.ts     the pre-hatch flow (pure helpers vitest-covered)
-src/manifest.ts  manifest JSON (hooks, tool, permissions)
-src/host.ts      typed peckboard_* host-function wrappers
+src/host.ts      typed host-function wrappers over the SDK's hostCall
 src/verdict.ts   verdict envelopes
-test/            vitest for the pure logic
+test/            vitest: pure logic, and `handle` over fake host functions
 ```
 
 ## Build
 
 ```
-./build.sh   # esbuild bundle → extism-js compile → dist/plugin.wasm
-npm test     # vitest (pure logic only; no wasm runtime needed)
+npm ci
+npm test        # vitest
+npm run build   # peck-plugin-build → dist/pre-hatcher.wasm
 ```
 
-Requires Node/npm and `extism-js` on PATH. Install the built
-`dist/plugin.wasm` into Peckboard's plugins directory and approve its hooks
-and permissions in Settings; the plugin is inert until approved.
+Built with the Peckboard component SDK (`peckboard-plugin-sdk`, release
+`plugin-sdk-v1.0.0-rc.2`); `peck-plugin-build` needs the `peck-plugin` tool
+(`PECK_PLUGIN` or on PATH). Install the component from the plugin registry and
+approve its capabilities in Settings; the plugin is inert until approved.

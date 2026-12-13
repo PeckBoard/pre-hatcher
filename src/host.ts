@@ -1,22 +1,17 @@
-// FFI layer: the host functions Peckboard core provides, the host_call
-// marshaling helper, and the small id/time helpers the logic module reaches
-// through. All host calls are kept LAZY (inside functions) so the pure module
-// (`ignite.ts`) can be loaded under vitest without an Extism runtime.
+// The Peckboard host functions this plugin calls, through the component SDK,
+// and the small id/time helpers the logic module reaches through.
+// `hostCall` throws `HostError` on a capability denial (`denied: …`), a failed
+// operation or an `{"error": …}` reply. Host calls stay LAZY (inside
+// functions) so the pure helpers load under vitest; tests install fake host
+// functions with `setHostFunctionsForTesting`.
+//
+// Capabilities (manifest.json): store, sessions-write (create_session,
+// session_meta_set, dispatch_capture, deliver_message), sessions-control
+// (terminate_agent), questions (ask_user, get_answer).
 
-type HostFn = (offset: bigint) => bigint;
+import { hostCall } from "peckboard-plugin-sdk";
 
-/// Call a host function and parse its JSON response, surfacing an
-/// `{"error": ...}` envelope (or a trap) as a thrown Error.
-export function hostCall(name: string, input: unknown): any {
-  const f = (Host.getFunctions() as Record<string, HostFn>)[name];
-  const mem = Memory.fromString(JSON.stringify(input));
-  const out = f(mem.offset);
-  const parsed = JSON.parse(Memory.find(out).readString());
-  if (parsed && parsed.error !== undefined && parsed.error !== null) {
-    throw new Error(String(parsed.error));
-  }
-  return parsed;
-}
+export { hostCall };
 
 // ── Typed wrappers for each peckboard_* host function ──────────────────
 

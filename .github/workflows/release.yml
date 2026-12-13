@@ -1,0 +1,20 @@
+# Build the pre-hatcher component with the Peckboard plugin SDK's reusable
+# workflow: on pushes to the port branch (artifact only) and on version tags
+# `v<manifest version>` (artifact and GitHub release).
+name: Release
+
+on:
+  push:
+    branches: [component-port]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write # the reusable job requests it; used only to create the release on a tag
+
+jobs:
+  build:
+    uses: PeckBoard/peckboard/.github/workflows/build-plugin.yml@plugin-sdk-v1.0.0-rc.2
+    with:
+      sdk-tag: plugin-sdk-v1.0.0-rc.2
+      language: typescript
