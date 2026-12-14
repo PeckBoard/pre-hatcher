@@ -1,6 +1,6 @@
 {
   "name": "peckboard-pre-hatcher-plugin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Peckboard pre-hatcher plugin (component SDK / TypeScript)",
   "type": "module",

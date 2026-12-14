@@ -32,7 +32,7 @@ describe("manifest", () => {
     expect([...manifest.capabilities].sort()).toEqual(
       [
         "store", // pending / by_temp flow records
-        "sessions-read", // session.message.before payload
+        "sessions-read", // session.message.before payload (hooks_only)
         "sessions-write", // temp session, meta, research dispatch, delivery; take the turn
         "sessions-control", // stop the temp agent
         "questions", // opt-in, approval and clarifying cards
@@ -43,6 +43,9 @@ describe("manifest", () => {
     expect(manifest.settings).toBeUndefined();
     expect(manifest.routes).toBeUndefined();
     expect(manifest.ui).toBeUndefined();
+  });
+  it("marks sessions-read hooks_only: it calls none of its functions", () => {
+    expect(manifest.hooks_only).toEqual(["sessions-read"]);
   });
 
   it("declares the research tool", () => {

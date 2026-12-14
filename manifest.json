@@ -1,7 +1,7 @@
 {
   "id": "pre-hatcher",
   "name": "Pre-hatcher",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Pre-hatcher: pre-warms chat messages before they reach the main model. Each intercepted message starts with a plain opt-in question card (no AI involved) — declining sends the message unchanged; accepting has a cheaper model gather repository context in a temp session, WITH THE FULL CHAT TRANSCRIPT in view. Every yes/no decision and the final delivery are handled in the plugin's own code (on the user's answer), never by the cheap model: the research model only gathers read-only context, always asks a clarifying question when the request is ambiguous, and proposes an enriched message that is delivered only after the user approves it on a second plain question card (declining delivers the original). An in-flight pre-hatch can be cancelled from its chat bubble: the research agent is stopped and the original message is sent untouched.",
   "concurrency": 1,
   "capabilities": [
@@ -12,6 +12,7 @@
     "questions",
     "user-authority"
   ],
+  "hooks_only": ["sessions-read"],
   "hooks": [
     "session.message.before",
     "session.prehatch.answer",
