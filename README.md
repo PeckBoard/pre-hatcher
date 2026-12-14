@@ -111,6 +111,6 @@ npm run build   # peck-plugin-build → dist/pre-hatcher.wasm
 ```
 
 Built with the Peckboard component SDK (`peckboard-plugin-sdk`, release
-`plugin-sdk-v1.0.0-rc.2`); `peck-plugin-build` needs the `peck-plugin` tool
+`plugin-sdk-v1.0.0-rc.3`); `peck-plugin-build` needs the `peck-plugin` tool
 (`PECK_PLUGIN` or on PATH). Install the component from the plugin registry and
 approve its capabilities in Settings; the plugin is inert until approved.
